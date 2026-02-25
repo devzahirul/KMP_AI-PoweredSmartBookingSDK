@@ -6,6 +6,7 @@ import kotlinx.datetime.Clock
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.Instant
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 
 /**
@@ -35,16 +36,17 @@ class NaturalLanguageParser(
         ServiceType.detectFromPhrase(input)
 
     internal fun extractDateTime(input: String): Pair<kotlinx.datetime.LocalDateTime?, Instant?> {
-        val now = clock.now().toLocalDateTime(defaultZone)
+        val nowInstant = clock.now()
+        val now = nowInstant.toLocalDateTime(defaultZone)
         var targetDate = now.date
         var hour: Int? = null
         var minute: Int = 0
 
-        // Relative date patterns
+        // Relative date patterns (use instant + ms to get target date)
         when {
             input.contains("today") -> targetDate = now.date
-            input.contains("tomorrow") -> targetDate = now.date.plus(1, kotlinx.datetime.DateTimeUnit.DAY)
-            input.contains("next week") -> targetDate = now.date.plus(7, kotlinx.datetime.DateTimeUnit.DAY)
+            input.contains("tomorrow") -> targetDate = Instant.fromEpochMilliseconds(nowInstant.toEpochMilliseconds() + 24L * 3600 * 1000).toLocalDateTime(defaultZone).date
+            input.contains("next week") -> targetDate = Instant.fromEpochMilliseconds(nowInstant.toEpochMilliseconds() + 7L * 24 * 3600 * 1000).toLocalDateTime(defaultZone).date
             input.contains("next monday") -> targetDate = nextWeekday(now, DayOfWeek.MONDAY)
             input.contains("next tuesday") -> targetDate = nextWeekday(now, DayOfWeek.TUESDAY)
             input.contains("next wednesday") -> targetDate = nextWeekday(now, DayOfWeek.WEDNESDAY)
@@ -86,12 +88,11 @@ class NaturalLanguageParser(
             }
         )
         for ((pattern, resolver) in timePatterns) {
-            pattern.find(input)?.let { match ->
-                val h = resolver(match)
-                if (h != null && h in 0..23) {
-                    hour = h
-                    break
-                }
+            val match = pattern.find(input) ?: continue
+            val h = resolver(match)
+            if (h != null && h in 0..23) {
+                hour = h
+                break
             }
         }
 
@@ -105,15 +106,12 @@ class NaturalLanguageParser(
     }
 
     private fun nextWeekday(now: kotlinx.datetime.LocalDateTime, day: DayOfWeek): kotlinx.datetime.LocalDate {
-        var d = now.date
         val currentOrdinal = now.date.dayOfWeek.ordinal
         val targetOrdinal = day.ordinal
         var daysToAdd = (targetOrdinal - currentOrdinal + 7) % 7
         if (daysToAdd == 0) daysToAdd = 7
-        repeat(daysToAdd) {
-            d = d.plus(1, kotlinx.datetime.DateTimeUnit.DAY)
-        }
-        return d
+        val targetInstant = Instant.fromEpochMilliseconds(clock.now().toEpochMilliseconds() + daysToAdd * 24L * 3600 * 1000)
+        return targetInstant.toLocalDateTime(defaultZone).date
     }
 
     private fun computeConfidence(input: String, serviceType: ServiceType, hasDateTime: Boolean): Float {

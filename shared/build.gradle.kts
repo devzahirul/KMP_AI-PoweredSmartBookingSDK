@@ -1,5 +1,6 @@
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
+    alias(libs.plugins.android.library)
 }
 
 kotlin {
@@ -36,7 +37,7 @@ kotlin {
         androidMain.dependencies {
             implementation(libs.firebase.auth)
             implementation(libs.firebase.firestore)
-            implementation(platform(libs.firebase.bom))
+            implementation(platform("com.google.firebase:firebase-bom:33.7.0"))
             implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.8.1")
         }
         androidUnitTest.dependencies {
@@ -49,7 +50,7 @@ kotlin {
 
 android {
     namespace = "co.smrtbooking.sdk"
-    compileSdk = 34
+    compileSdk = 35
     defaultConfig {
         minSdk = 24
     }

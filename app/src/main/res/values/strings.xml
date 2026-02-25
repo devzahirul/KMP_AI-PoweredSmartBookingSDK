@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Smart Booking Demo</string>
+    <string name="hint_input">e.g. Book a haircut for tomorrow at 4 PM</string>
+    <string name="parse">Parse with SDK</string>
+    <string name="result">Parsed result:</string>
+    <string name="login_title">Sign in to book</string>
+    <string name="email">Email</string>
+    <string name="password">Password</string>
+    <string name="sign_in">Sign In</string>
+    <string name="sign_up">Sign Up</string>
+    <string name="sign_out">Sign Out</string>
+    <string name="book_appointment">Book appointment</string>
+    <string name="booking_success">Booked! Saved to Firestore.</string>
+    <string name="booking_error">Booking failed: %1$s</string>
+</resources>

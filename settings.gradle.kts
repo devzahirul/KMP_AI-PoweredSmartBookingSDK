@@ -1,6 +1,14 @@
 rootProject.name = "KMP_AI-PoweredSmartBookingSDK"
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
 dependencyResolutionManagement {
     repositories {
         google()
@@ -14,3 +22,4 @@ plugins {
 
 include(":shared")
 include(":android")
+include(":app")

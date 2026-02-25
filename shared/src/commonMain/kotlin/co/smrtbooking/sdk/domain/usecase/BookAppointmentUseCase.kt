@@ -31,33 +31,27 @@ class BookAppointmentUseCase(
             start = instant,
             end = Instant.fromEpochMilliseconds(instant.toEpochMilliseconds() + 3600 * 1000)
         )
-        return availabilityEngine.isSlotAvailable(slot, parsed.serviceType)
-            .flatMap { available ->
-                if (!available) Result.failure(IllegalStateException("Slot not available"))
-                else appointmentRepository.getByUserId(userId).flatMap { existing ->
-                    if (conflictResolver.hasConflict(slot, existing))
-                        Result.failure(IllegalStateException("Double-booking conflict"))
-                    else {
-                        val appointment = Appointment(
-                            id = "apt_${instant.toEpochMilliseconds()}",
-                            serviceType = parsed.serviceType,
-                            start = slot.start,
-                            end = slot.end,
-                            title = "${parsed.serviceType.name} appointment",
-                            userId = userId,
-                            timezone = timezone,
-                            reminderMinutesBefore = 60
-                        )
-                        appointmentRepository.save(appointment).map { saved ->
-                            calendarSync.addEvent(saved)
-                            val triggerAt = Instant.fromEpochMilliseconds(
-                                saved.start.toEpochMilliseconds() - 60 * 60 * 1000
-                            )
-                            reminderScheduler.scheduleReminder(saved, triggerAt)
-                            saved
-                        }
-                    }
-                }
-            }
+        val availableResult = availabilityEngine.isSlotAvailable(slot, parsed.serviceType)
+        val available = availableResult.getOrElse { return Result.failure(it) }
+        if (!available) return Result.failure(IllegalStateException("Slot not available"))
+        val existingResult = appointmentRepository.getByUserId(userId)
+        val existing = existingResult.getOrElse { return Result.failure(it) }
+        if (conflictResolver.hasConflict(slot, existing)) return Result.failure(IllegalStateException("Double-booking conflict"))
+        val appointment = Appointment(
+            id = "apt_${instant.toEpochMilliseconds()}",
+            serviceType = parsed.serviceType,
+            start = slot.start,
+            end = slot.end,
+            title = "${parsed.serviceType.name} appointment",
+            userId = userId,
+            timezone = timezone,
+            reminderMinutesBefore = 60
+        )
+        val saveResult = appointmentRepository.save(appointment)
+        val saved = saveResult.getOrElse { return Result.failure(it) }
+        calendarSync.addEvent(saved)
+        val triggerAt = Instant.fromEpochMilliseconds(saved.start.toEpochMilliseconds() - 60 * 60 * 1000)
+        reminderScheduler.scheduleReminder(saved, triggerAt)
+        return Result.success(saved)
     }
 }

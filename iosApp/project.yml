@@ -1,0 +1,36 @@
+# XcodeGen spec for SmartBookingDemo. Run: xcodegen generate (install with: brew install xcodegen)
+name: SmartBookingDemo
+options:
+  deploymentTarget:
+    iOS: "15.0"
+  bundleIdPrefix: co.smrtbooking.demo
+targets:
+  SmartBookingDemo:
+    type: application
+    platform: iOS
+    sources:
+      - path: SmartBookingDemo
+    settings:
+      base:
+        INFOPLIST_FILE: SmartBookingDemo/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        FRAMEWORK_SEARCH_PATHS:
+          - "$(PROJECT_DIR)/../../shared/build/bin/iosSimulatorArm64/debugFramework"
+          - "$(PROJECT_DIR)/../../shared/build/bin/iosArm64/debugFramework"
+        OTHER_LDFLAGS:
+          - "-framework"
+          - "SmartBookingSDK"
+        CODE_SIGN_STYLE: Automatic
+        PRODUCT_BUNDLE_IDENTIFIER: co.smrtbooking.demo.ios
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+    preBuildScripts:
+      - name: Build SmartBookingSDK framework
+        script: |
+          cd "${SRCROOT}/../.."
+          if [ "${PLATFORM_NAME}" = "iphonesimulator" ]; then
+            ./gradlew :shared:linkDebugFrameworkIosSimulatorArm64 --no-daemon
+          else
+            ./gradlew :shared:linkDebugFrameworkIosArm64 --no-daemon
+          fi
+        runOnlyWhenInstalling: false

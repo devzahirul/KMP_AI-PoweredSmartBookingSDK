@@ -1,0 +1,4 @@
+# Default iOS Simulator for SmartBookingDemo (used by run-simulator.sh and docs)
+# Format: platform=iOS Simulator,name=<Name>,OS=<version>
+# Available on this machine: iPhone 16 (18.4), iPhone 17 (26.0), iPhone 17 Pro (26.0), etc.
+platform=iOS Simulator,name=iPhone 16,OS=18.4

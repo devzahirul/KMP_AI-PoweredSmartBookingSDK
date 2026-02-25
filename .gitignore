@@ -1,0 +1,38 @@
+# Gradle
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# Android
+*.apk
+*.aab
+*.dex
+local.properties
+*.iml
+.idea/
+captures/
+.externalNativeBuild/
+.cxx/
+*.hprof
+
+# iOS
+*.xcuserstate
+*.xcworkspace
+DerivedData/
+*.framework
+
+# Kotlin
+*.class
+*.log
+*.jar
+*.war
+out/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Secrets
+google-services.json
+GoogleService-Info.plist
+*.keystore

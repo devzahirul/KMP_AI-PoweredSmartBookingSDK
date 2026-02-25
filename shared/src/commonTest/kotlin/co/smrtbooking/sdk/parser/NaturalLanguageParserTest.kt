@@ -39,6 +39,13 @@ class NaturalLanguageParserTest {
     }
 
     @Test
+    fun parseBookAppointment_extractsAppointmentService() {
+        val result = parser.parse("Book an appointment for tomorrow at 4 PM")
+        assertEquals(ServiceType.APPOINTMENT, result.serviceType)
+        assertNotNull(result.instant)
+    }
+
+    @Test
     fun parseUnknownService_returnsOther() {
         val result = parser.parse("Book something random for today at 5 pm")
         assertEquals(ServiceType.OTHER, result.serviceType)

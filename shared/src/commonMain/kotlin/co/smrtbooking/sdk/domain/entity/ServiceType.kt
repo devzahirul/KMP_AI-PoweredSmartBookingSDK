@@ -11,6 +11,7 @@ enum class ServiceType {
     FITNESS,
     BEAUTY,
     MEDICAL,
+    APPOINTMENT,  // generic "book an appointment" (no specific service mentioned)
     OTHER;
 
     companion object {
@@ -32,6 +33,10 @@ enum class ServiceType {
             "medical" to MEDICAL,
             "doctor" to MEDICAL,
             "checkup" to MEDICAL,
+            "appointment" to APPOINTMENT,
+            "appointments" to APPOINTMENT,
+            "booking" to APPOINTMENT,
+            "meeting" to APPOINTMENT,
         )
 
         fun fromString(value: String): ServiceType =
